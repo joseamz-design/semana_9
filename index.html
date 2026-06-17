@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Infografía SQL Server — Semana 09</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#0D1117; --surface:#161B22; --border:#21262D; --text:#E6EDF3; --muted:#7D8590;
+    --c1:#58A6FF; --c1-bg:#0a1929; --c1-glow:rgba(88,166,255,0.12);
+    --c2:#3FB950; --c2-bg:#0a1f0e; --c2-glow:rgba(63,185,80,0.12);
+    --c3:#F78166; --c3-bg:#221008; --c3-glow:rgba(247,129,102,0.12);
+    --c4:#D2A8FF; --c4-bg:#170d2a; --c4-glow:rgba(210,168,255,0.12);
+    --c5:#FFA657; --c5-bg:#221508; --c5-glow:rgba(255,166,87,0.12);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;padding:40px 20px 80px;}
+ 
+  /* HEADER */
+  header{text-align:center;margin-bottom:64px;}
+  .term-wrap{display:inline-block;text-align:left;}
+  .term-bar{background:#1c2128;border:1px solid var(--border);border-radius:8px 8px 0 0;padding:10px 18px;display:flex;align-items:center;gap:7px;}
+  .d{width:12px;height:12px;border-radius:50%;}
+  .dr{background:#FF5F57;} .dy{background:#FEBC2E;} .dg{background:#28C840;}
+  .term-fn{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-left:10px;}
+  .term-body{background:#010409;border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:16px 28px 20px;min-width:500px;}
+  .tl{font-family:'JetBrains Mono',monospace;font-size:12.5px;margin-bottom:5px;color:var(--muted);}
+  .tl .p{color:#58A6FF;} .tl .ok{color:#3FB950;} .tl .w{color:#FFA657;}
+  .cur{display:inline-block;width:8px;height:13px;background:#58A6FF;vertical-align:middle;animation:blink 1s step-end infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin:28px 0 10px;}
+  h1 em{font-style:normal;color:#58A6FF;}
+  .sub{font-size:14px;color:var(--muted);letter-spacing:.04em;}
+  .sub strong{color:var(--text);}
+  .badges{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+  .bdg{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 13px;border-radius:20px;border:1px solid;letter-spacing:.06em;}
+ 
+  /* TOC */
+  .toc{max-width:960px;margin:0 auto 48px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 28px;}
+  .toc h3{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:14px;}
+  .toc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  .toc-item{border-radius:8px;padding:12px 14px;border:1px solid;cursor:pointer;text-decoration:none;display:block;transition:transform .15s,opacity .15s;}
+  .toc-item:hover{transform:translateY(-2px);opacity:.85;}
+  .toc-item .n{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;margin-bottom:4px;}
+  .toc-item .lbl{font-size:13px;font-weight:700;}
+ 
+  /* GRID */
+  .grid{display:grid;grid-template-columns:1fr;gap:32px;max-width:960px;margin:0 auto;}
+ 
+  /* CARD */
+  .card{border-radius:14px;border:1px solid var(--border);overflow:hidden;display:grid;grid-template-columns:7px 1fr;}
+  .stripe{width:7px;}
+  .inner{padding:32px 36px;display:flex;flex-direction:column;gap:24px;}
+ 
+  /* CARD HEADER */
+  .ch{display:flex;align-items:flex-start;gap:18px;}
+  .ico{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;border:1px solid;}
+  .cm2{flex:1;}
+  .cnum{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;margin-bottom:5px;}
+  .ctitle{font-size:1.6rem;font-weight:800;margin-bottom:8px;line-height:1.2;}
+  .cdesc{font-size:14px;color:#9198A1;line-height:1.65;max-width:750px;}
+ 
+  /* SECTION LABEL */
+  .sec-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+ 
+  /* 2-col */
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media(max-width:680px){.cols2,.cols3{grid-template-columns:1fr;} .toc-grid{grid-template-columns:repeat(2,1fr);} .term-body{min-width:unset;width:100%;}}
+ 
+  /* BLOCKS */
+  .blk{background:#010409;border:1px solid var(--border);border-radius:9px;padding:16px 18px;}
+  .blk h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;margin-bottom:10px;text-transform:uppercase;}
+  .blk-light{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:16px 18px;}
+ 
+  /* CODE */
+  pre{background:#010409;border:1px solid var(--border);border-radius:9px;padding:16px 18px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.75;}
+  .kw{color:#FF7B72;font-weight:600;}
+  .fn{color:#D2A8FF;}
+  .str{color:#A5D6FF;}
+  .cm{color:#484F58;font-style:italic;}
+  .num{color:#F78166;}
+  .op{color:#79C0FF;}
+  .val{color:#FFA657;}
+ 
+  /* PILLS */
+  .pills{display:flex;flex-wrap:wrap;gap:7px;}
+  .pill{font-family:'JetBrains Mono',monospace;font-size:11px;padding:4px 11px;border-radius:5px;border:1px solid;}
+ 
+  /* LIST */
+  ul.lst{list-style:none;display:flex;flex-direction:column;gap:6px;}
+  ul.lst li{font-size:13px;color:#9198A1;line-height:1.55;padding-left:18px;position:relative;}
+  ul.lst li::before{content:'▸';position:absolute;left:0;font-size:10px;}
+  ul.lst li strong{color:var(--text);}
+ 
+  /* TABLE */
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .tbl th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;padding:8px 12px;text-align:left;border-bottom:2px solid var(--border);}
+  .tbl td{padding:8px 12px;border-bottom:1px solid var(--border);color:#9198A1;vertical-align:top;line-height:1.5;}
+  .tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:12px;}
+  .tbl tr:last-child td{border-bottom:none;}
+  .tbl tr:hover td{background:rgba(255,255,255,0.02);}
+ 
+  /* ALERT BOXES */
+  .tip{border-radius:8px;padding:12px 16px;font-size:13px;line-height:1.6;border-left:3px solid;}
+  .tip-ok{background:rgba(63,185,80,0.07);border-color:#3FB950;color:#9DB9A0;}
+  .tip-warn{background:rgba(255,166,87,0.07);border-color:#FFA657;color:#B8A090;}
+  .tip-err{background:rgba(247,129,102,0.08);border-color:#F78166;color:#B89890;}
+  .tip-info{background:rgba(88,166,255,0.07);border-color:#58A6FF;color:#9098B8;}
+  .tip strong{color:var(--text);}
+ 
+  /* COMPARE TABLE */
+  .cmp{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .cmp th{padding:9px 14px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;}
+  .cmp td{padding:8px 14px;border-bottom:1px solid var(--border);text-align:center;font-size:12.5px;}
+  .cmp td:first-child{text-align:left;color:var(--text);font-weight:600;}
+  .yes{color:#3FB950;} .no{color:#F78166;} .par{color:#FFA657;}
+ 
+  /* FOOTER */
+  footer{text-align:center;margin-top:64px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;}
+ 
+  /* COLOR THEMES */
+  /* C1 */
+  .c1{background:var(--c1-bg);box-shadow:0 0 50px var(--c1-glow);}
+  .c1 .stripe{background:var(--c1);}
+  .c1 .cnum,.c1 .blk h4,.c1 .sec-label{color:var(--c1);}
+  .c1 .ctitle{color:var(--c1);}
+  .c1 .ico{border-color:var(--c1);background:rgba(88,166,255,.1);color:var(--c1);}
+  .c1 .pill{background:rgba(88,166,255,.08);border-color:rgba(88,166,255,.3);color:var(--c1);}
+  .c1 .blk h4{color:var(--c1);}
+  .c1 .tbl th{color:var(--c1);}
+  .c1 ul.lst li::before{color:var(--c1);}
+  .c1 .sec-label{color:var(--c1);border-color:rgba(88,166,255,.2);}
+  /* C2 */
+  .c2{background:var(--c2-bg);box-shadow:0 0 50px var(--c2-glow);}
+  .c2 .stripe{background:var(--c2);}
+  .c2 .cnum,.c2 .blk h4,.c2 .sec-label{color:var(--c2);}
+  .c2 .ctitle{color:var(--c2);}
+  .c2 .ico{border-color:var(--c2);background:rgba(63,185,80,.1);color:var(--c2);}
+  .c2 .pill{background:rgba(63,185,80,.08);border-color:rgba(63,185,80,.3);color:var(--c2);}
+  .c2 .tbl th{color:var(--c2);}
+  .c2 ul.lst li::before{color:var(--c2);}
+  .c2 .sec-label{color:var(--c2);border-color:rgba(63,185,80,.2);}
+  /* C3 */
+  .c3{background:var(--c3-bg);box-shadow:0 0 50px var(--c3-glow);}
+  .c3 .stripe{background:var(--c3);}
+  .c3 .cnum,.c3 .blk h4,.c3 .sec-label{color:var(--c3);}
+  .c3 .ctitle{color:var(--c3);}
+  .c3 .ico{border-color:var(--c3);background:rgba(247,129,102,.1);color:var(--c3);}
+  .c3 .pill{background:rgba(247,129,102,.08);border-color:rgba(247,129,102,.3);color:var(--c3);}
+  .c3 .tbl th{color:var(--c3);}
+  .c3 ul.lst li::before{color:var(--c3);}
+  .c3 .sec-label{color:var(--c3);border-color:rgba(247,129,102,.2);}
+  /* C4 */
+  .c4{background:var(--c4-bg);box-shadow:0 0 50px var(--c4-glow);}
+  .c4 .stripe{background:var(--c4);}
+  .c4 .cnum,.c4 .blk h4,.c4 .sec-label{color:var(--c4);}
+  .c4 .ctitle{color:var(--c4);}
+  .c4 .ico{border-color:var(--c4);background:rgba(210,168,255,.1);color:var(--c4);}
+  .c4 .pill{background:rgba(210,168,255,.08);border-color:rgba(210,168,255,.3);color:var(--c4);}
+  .c4 .tbl th{color:var(--c4);}
+  .c4 ul.lst li::before{color:var(--c4);}
+  .c4 .sec-label{color:var(--c4);border-color:rgba(210,168,255,.2);}
+  /* C5 */
+  .c5{background:var(--c5-bg);box-shadow:0 0 50px var(--c5-glow);}
+  .c5 .stripe{background:var(--c5);}
+  .c5 .cnum,.c5 .blk h4,.c5 .sec-label{color:var(--c5);}
+  .c5 .ctitle{color:var(--c5);}
+  .c5 .ico{border-color:var(--c5);background:rgba(255,166,87,.1);color:var(--c5);}
+  .c5 .pill{background:rgba(255,166,87,.08);border-color:rgba(255,166,87,.3);color:var(--c5);}
+  .c5 .tbl th{color:var(--c5);}
+  .c5 ul.lst li::before{color:var(--c5);}
+  .c5 .sec-label{color:var(--c5);border-color:rgba(255,166,87,.2);}
+</style>
+</head>
+<body>
+ 
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header>
+  <div class="term-wrap">
+    <div class="term-bar">
+      <div class="d dr"></div><div class="d dy"></div><div class="d dg"></div>
+      <span class="term-fn">sqlserver_objetos_semana09.sql — Base de Datos II</span>
+    </div>
+    <div class="term-body">
+      <div class="tl"><span class="p">$</span> sqlcmd -S UPLA_SERVER -d InventarioTecnologico -E</div>
+      <div class="tl"><span class="ok">✓</span> Conectado a SQL Server 2022 — InventarioTecnologico</div>
+      <div class="tl"><span class="p">$</span> <span class="ok">USE</span> InventarioTecnologico; <span class="ok">GO</span></div>
+      <div class="tl"><span class="w">⚡</span> Cargando infografía Semana 09 — 5 objetos T-SQL <span class="cur"></span></div>
+    </div>
+  </div>
+  <h1>Objetos de <em>SQL Server</em><br/>— Semana 09</h1>
+  <p class="sub"><strong>Base de Datos II</strong> &nbsp;·&nbsp; Mg. Ing. Raúl Fernández Bejarano &nbsp;·&nbsp; UPLA &nbsp;·&nbsp; 2026</p>
+  <div class="badges">
+    <span class="bdg" style="border-color:#58A6FF;color:#58A6FF;">01 · VISTAS</span>
+    <span class="bdg" style="border-color:#3FB950;color:#3FB950;">02 · FUNCIONES</span>
+    <span class="bdg" style="border-color:#F78166;color:#F78166;">03 · ESQUEMAS</span>
+    <span class="bdg" style="border-color:#D2A8FF;color:#D2A8FF;">04 · ÍNDICES</span>
+    <span class="bdg" style="border-color:#FFA657;color:#FFA657;">05 · STORED PROCEDURES</span>
+  </div>
+</header>
+ 
+<!-- TOC -->
+<nav class="toc">
+  <h3>// ÍNDICE RÁPIDO — 5 OBJETOS T-SQL</h3>
+  <div class="toc-grid">
+    <a href="#vistas" class="toc-item" style="background:rgba(88,166,255,.06);border-color:rgba(88,166,255,.25);">
+      <div class="n" style="color:#58A6FF;">01 · VIEW</div>
+      <div class="lbl" style="color:#58A6FF;">Vistas</div>
+    </a>
+    <a href="#funciones" class="toc-item" style="background:rgba(63,185,80,.06);border-color:rgba(63,185,80,.25);">
+      <div class="n" style="color:#3FB950;">02 · FUNCTION</div>
+      <div class="lbl" style="color:#3FB950;">Funciones</div>
+    </a>
+    <a href="#esquemas" class="toc-item" style="background:rgba(247,129,102,.06);border-color:rgba(247,129,102,.25);">
+      <div class="n" style="color:#F78166;">03 · SCHEMA</div>
+      <div class="lbl" style="color:#F78166;">Esquemas</div>
+    </a>
+    <a href="#indices" class="toc-item" style="background:rgba(210,168,255,.06);border-color:rgba(210,168,255,.25);">
+      <div class="n" style="color:#D2A8FF;">04 · INDEX</div>
+      <div class="lbl" style="color:#D2A8FF;">Índices</div>
+    </a>
+    <a href="#sp" class="toc-item" style="background:rgba(255,166,87,.06);border-color:rgba(255,166,87,.25);">
+      <div class="n" style="color:#FFA657;">05 · PROCEDURE</div>
+      <div class="lbl" style="color:#FFA657;">Stored Procs</div>
+    </a>
+  </div>
+</nav>
+ 
+<div class="grid">
+ 
+<!-- ══════════════════════════════════════════════════════
+     CARD 1 — VISTAS
+══════════════════════════════════════════════════════ -->
+<div class="card c1" id="vistas">
+  <div class="stripe"></div>
+  <div class="inner">
+    <div class="ch">
+      <div class="ico">👁</div>
+      <div class="cm2">
+        <div class="cnum">// 01 — VIEW · OBJETO DE BASE DE DATOS</div>
+        <div class="ctitle">Vistas (Views)</div>
+        <p class="cdesc">
+          Una <strong>Vista</strong> es una <strong>consulta SQL nombrada y almacenada</strong> en la base de datos que actúa como una tabla virtual.
+          No guarda datos físicamente — cada vez que es invocada, ejecuta su definición SQL subyacente y devuelve el resultado actualizado.
+          Las vistas simplifican el acceso a datos complejos, abstraen la estructura interna de las tablas y permiten implementar
+          seguridad a nivel de columna o fila sin modificar las tablas base. Son transparentes para el usuario final:
+          se consultan igual que cualquier tabla con SELECT.
+        </p>
+      </div>
+    </div>
+ 
+    <!-- SINTAXIS COMPLETA -->
+    <div>
+      <div class="sec-label">// SINTAXIS COMPLETA — CREATE VIEW</div>
+      <pre><span class="kw">CREATE</span> [<span class="kw">OR ALTER</span>] <span class="kw">VIEW</span> [esquema.]<span class="fn">nombre_vista</span>
+  [(<span class="str">col1</span>, <span class="str">col2</span>, ...)]          <span class="cm">-- alias de columnas (opcional)</span>
+  [<span class="kw">WITH</span> <span class="val">ENCRYPTION</span>]           <span class="cm">-- oculta el código fuente de la vista</span>
+  [<span class="kw">WITH</span> <span class="val">SCHEMABINDING</span>]         <span class="cm">-- vincula la vista al esquema de las tablas base</span>
+  [<span class="kw">WITH</span> <span class="val">VIEW_METADATA</span>]         <span class="cm">-- devuelve metadatos de la vista, no de las tablas base</span>
+<span class="kw">AS</span>
+  <span class="str">consulta_SELECT</span>              <span class="cm">-- NO puede tener ORDER BY sin TOP/OFFSET, ni INTO</span>
+[<span class="kw">WITH CHECK OPTION</span>];          <span class="cm">-- valida que las modificaciones cumplan el WHERE</span>
+<span class="kw">GO</span></pre>
+    </div>
+ 
+    <!-- EJEMPLOS REALES -->
+    <div>
+      <div class="sec-label">// EJEMPLOS REALES — BD InventarioTecnológico</div>
+      <div class="cols2">
+        <div>
+          <div class="blk">
+            <h4>// Vista Simple — 1 tabla</h4>
+            <pre><span class="kw">CREATE VIEW</span> <span class="fn">vw_UsuariosActivos</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span>
+    idUsuario,
+    nombres,
+    apellidos,
+    cargo,
+    email
+  <span class="kw">FROM</span> Usuario
+  <span class="kw">WHERE</span> estado <span class="op">=</span> <span class="str">'Activo'</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Uso:</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="fn">vw_UsuariosActivos</span>;</pre>
+          </div>
+        </div>
+        <div>
+          <div class="blk">
+            <h4>// Vista con JOIN múltiple</h4>
+            <pre><span class="kw">CREATE VIEW</span> <span class="fn">vw_InventarioCompleto</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span>
+    f.codigo        <span class="kw">AS</span> ficha,
+    d.nombre        <span class="kw">AS</span> dependencia,
+    u.nombres       <span class="kw">AS</span> usuario,
+    h.tipo          <span class="kw">AS</span> hw_tipo,
+    h.marca,
+    h.modelo,
+    h.serie,
+    f.fechaRegistro
+  <span class="kw">FROM</span> FichaInventario f
+  <span class="kw">JOIN</span> Dependencia d
+    <span class="kw">ON</span> f.idDependencia<span class="op">=</span>d.idDependencia
+  <span class="kw">JOIN</span> Usuario u
+    <span class="kw">ON</span> f.idUsuario<span class="op">=</span>u.idUsuario
+  <span class="kw">JOIN</span> Hardware h
+    <span class="kw">ON</span> f.idFicha<span class="op">=</span>h.idFicha;
+<span class="kw">GO</span></pre>
+          </div>
+        </div>
+        <div>
+          <div class="blk">
+            <h4>// Vista con agregados (GROUP BY)</h4>
+            <pre><span class="kw">CREATE VIEW</span> <span class="fn">vw_ResumenPorDep</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span>
+    d.nombre <span class="kw">AS</span> dependencia,
+    <span class="fn">COUNT</span>(f.idFicha)    <span class="kw">AS</span> totalFichas,
+    <span class="fn">COUNT</span>(h.idHardware) <span class="kw">AS</span> totalHW,
+    <span class="fn">COUNT</span>(s.idSoftware) <span class="kw">AS</span> totalSW,
+    <span class="fn">COUNT</span>(p.idParte)    <span class="kw">AS</span> totalPartes
+  <span class="kw">FROM</span> Dependencia d
+  <span class="kw">LEFT JOIN</span> FichaInventario f
+    <span class="kw">ON</span> d.idDependencia<span class="op">=</span>f.idDependencia
+  <span class="kw">LEFT JOIN</span> Hardware h
+    <span class="kw">ON</span> f.idFicha<span class="op">=</span>h.idFicha
+  <span class="kw">LEFT JOIN</span> Software s
+    <span class="kw">ON</span> f.idFicha<span class="op">=</span>s.idFicha
+  <span class="kw">LEFT JOIN</span> Partes p
+    <span class="kw">ON</span> f.idFicha<span class="op">=</span>p.idFicha
+  <span class="kw">GROUP BY</span> d.nombre;
+<span class="kw">GO</span></pre>
+          </div>
+        </div>
+        <div>
+          <div class="blk">
+            <h4>// Vista con SCHEMABINDING + ENCRYPTION</h4>
+            <pre><span class="kw">CREATE VIEW</span> <span class="fn">vw_HWSensible</span>
+  <span class="kw">WITH SCHEMABINDING</span>, <span class="kw">ENCRYPTION</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span>
+    h.idHardware,
+    h.serie,
+    h.marca,
+    h.modelo,
+    u.nombres <span class="kw">AS</span> responsable
+  <span class="kw">FROM</span>
+    dbo.Hardware h
+    <span class="kw">JOIN</span> dbo.FichaInventario f
+      <span class="kw">ON</span> h.idFicha<span class="op">=</span>f.idFicha
+    <span class="kw">JOIN</span> dbo.Usuario u
+      <span class="kw">ON</span> f.idUsuario<span class="op">=</span>u.idUsuario;
+<span class="kw">GO</span>
+<span class="cm">-- SCHEMABINDING: impide DROP de tablas base</span>
+<span class="cm">-- ENCRYPTION: oculta definición en sys.sql_modules</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ALTER / DROP -->
+    <div>
+      <div class="sec-label">// GESTIÓN: ALTER · DROP · CONSULTAR METADATOS</div>
+      <div class="cols3">
+        <div class="blk">
+          <h4>// Modificar Vista</h4>
+          <pre><span class="kw">ALTER VIEW</span> <span class="fn">vw_UsuariosActivos</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span>
+    idUsuario,
+    nombres,
+    apellidos,
+    cargo,
+    email,
+    telefono   <span class="cm">-- nueva col</span>
+  <span class="kw">FROM</span> Usuario
+  <span class="kw">WHERE</span> estado <span class="op">=</span> <span class="str">'Activo'</span>;
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// Eliminar Vista</h4>
+          <pre><span class="cm">-- Eliminar una vista</span>
+<span class="kw">DROP VIEW</span>
+  <span class="fn">vw_UsuariosActivos</span>;
+ 
+<span class="cm">-- Eliminar si existe (SQL 2016+)</span>
+<span class="kw">DROP VIEW IF EXISTS</span>
+  <span class="fn">vw_InventarioCompleto</span>;
+ 
+<span class="cm">-- Eliminar múltiples</span>
+<span class="kw">DROP VIEW</span>
+  <span class="fn">vw_Vista1</span>,
+  <span class="fn">vw_Vista2</span>,
+  <span class="fn">vw_Vista3</span>;
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// Consultar Metadatos</h4>
+          <pre><span class="cm">-- Listar todas las vistas</span>
+<span class="kw">SELECT</span> name, create_date
+<span class="kw">FROM</span> sys.views;
+ 
+<span class="cm">-- Ver definición (SQL)</span>
+<span class="kw">EXEC</span> <span class="fn">sp_helptext</span>
+  <span class="str">'vw_InventarioCompleto'</span>;
+ 
+<span class="cm">-- Ver columnas de la vista</span>
+<span class="kw">EXEC</span> <span class="fn">sp_help</span>
+  <span class="str">'vw_InventarioCompleto'</span>;
+ 
+<span class="cm">-- Ver dependencias</span>
+<span class="kw">EXEC</span> <span class="fn">sp_depends</span>
+  <span class="str">'vw_InventarioCompleto'</span>;</pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- TIPOS DE VISTAS -->
+    <div>
+      <div class="sec-label">// TIPOS DE VISTAS EN SQL SERVER</div>
+      <div class="blk-light">
+        <table class="tbl">
+          <thead><tr><th>Tipo</th><th>Descripción</th><th>Actualizable</th><th>Uso Principal</th></tr></thead>
+          <tbody>
+            <tr><td>Simple</td><td>SELECT de una sola tabla, sin GROUP BY ni funciones de agregado</td><td class="yes">✓ Sí</td><td>Filtrar columnas/filas sensibles</td></tr>
+            <tr><td>Compleja (JOIN)</td><td>Combina múltiples tablas con JOIN</td><td class="par">⚠ Limitada</td><td>Reportes y consultas reutilizables</td></tr>
+            <tr><td>Agregada</td><td>Usa GROUP BY, COUNT, SUM, AVG, etc.</td><td class="no">✗ No</td><td>Resúmenes y dashboards</td></tr>
+            <tr><td>Indexada (Materializada)</td><td>Tiene índice CLUSTERED — datos físicamente almacenados</td><td class="yes">✓ Sí</td><td>Rendimiento en grandes volúmenes</td></tr>
+            <tr><td>WITH CHECK OPTION</td><td>Valida que INSERT/UPDATE cumplan el WHERE de la vista</td><td class="yes">✓ Sí</td><td>Integridad en vistas actualizables</td></tr>
+            <tr><td>Particionada</td><td>Une tablas con UNION ALL desde distintas particiones</td><td class="par">⚠ Especial</td><td>Arquitectura de particionado</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- WITH CHECK OPTION -->
+    <div>
+      <div class="sec-label">// WITH CHECK OPTION — CONTROL DE INTEGRIDAD</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// Ejemplo WITH CHECK OPTION</h4>
+          <pre><span class="kw">CREATE VIEW</span> <span class="fn">vw_SoloLaptops</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> Hardware
+  <span class="kw">WHERE</span> tipo <span class="op">=</span> <span class="str">'Laptop'</span>
+<span class="kw">WITH CHECK OPTION</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- ✓ OK: tipo = 'Laptop'</span>
+<span class="kw">INSERT INTO</span> <span class="fn">vw_SoloLaptops</span>
+  (idFicha, tipo, marca)
+<span class="kw">VALUES</span>(<span class="num">1</span>, <span class="str">'Laptop'</span>, <span class="str">'HP'</span>);
+ 
+<span class="cm">-- ✗ ERROR: viola el WHERE</span>
+<span class="kw">INSERT INTO</span> <span class="fn">vw_SoloLaptops</span>
+  (idFicha, tipo, marca)
+<span class="kw">VALUES</span>(<span class="num">2</span>, <span class="str">'Desktop'</span>, <span class="str">'Dell'</span>);
+<span class="cm">-- Msg 550: CHECK OPTION violation</span></pre>
+        </div>
+        <div>
+          <div class="tip tip-ok" style="margin-bottom:12px;">
+            <strong>✓ Cuándo usar SCHEMABINDING:</strong> Siempre que vayas a crear un índice sobre una vista (vista indexada). SCHEMABINDING es requisito obligatorio para vistas materializadas.
+          </div>
+          <div class="tip tip-warn" style="margin-bottom:12px;">
+            <strong>⚠ Limitaciones de una Vista:</strong> No puede usar ORDER BY sin TOP/OFFSET·FETCH, no puede usar INTO, no puede referenciar tablas temporales (#temp), ni variables de tabla.
+          </div>
+          <div class="tip tip-err">
+            <strong>✗ Error común:</strong> Crear una vista con SELECT * y luego agregar columnas a la tabla base. La vista seguirá devolviendo las columnas originales. Solución: ejecutar <code>sp_refreshview 'nombre_vista'</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- VISTA INDEXADA -->
+    <div>
+      <div class="sec-label">// VISTAS INDEXADAS (MATERIALIZADAS) — PASOS OBLIGATORIOS</div>
+      <div class="blk">
+        <pre><span class="cm">-- PASO 1: Opción de sesión requerida</span>
+<span class="kw">SET</span> <span class="val">ANSI_NULLS</span> <span class="kw">ON</span>; <span class="kw">SET</span> <span class="val">ANSI_PADDING</span> <span class="kw">ON</span>; <span class="kw">SET</span> <span class="val">ANSI_WARNINGS</span> <span class="kw">ON</span>;
+<span class="kw">SET</span> <span class="val">ARITHABORT</span> <span class="kw">ON</span>; <span class="kw">SET</span> <span class="val">CONCAT_NULL_YIELDS_NULL</span> <span class="kw">ON</span>; <span class="kw">SET</span> <span class="val">QUOTED_IDENTIFIER</span> <span class="kw">ON</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- PASO 2: Vista con SCHEMABINDING (sin *, con nombres de esquema calificados)</span>
+<span class="kw">CREATE VIEW</span> <span class="fn">vw_TotalHWPorTipo</span> <span class="kw">WITH SCHEMABINDING</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span> tipo, <span class="fn">COUNT_BIG</span>(<span class="op">*</span>) <span class="kw">AS</span> total  <span class="cm">-- COUNT_BIG obligatorio con GROUP BY</span>
+  <span class="kw">FROM</span> dbo.Hardware
+  <span class="kw">GROUP BY</span> tipo;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- PASO 3: Crear índice CLUSTERED (materializa los datos)</span>
+<span class="kw">CREATE UNIQUE CLUSTERED INDEX</span> <span class="fn">IX_vw_TotalHWPorTipo</span>
+  <span class="kw">ON</span> <span class="fn">vw_TotalHWPorTipo</span> (tipo);
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Ahora la vista está materializada — los datos se guardan físicamente</span>
+<span class="cm">-- SQL Server actualiza automáticamente el índice en DML sobre Hardware</span></pre>
+      </div>
+    </div>
+ 
+    <!-- TIPS -->
+    <div>
+      <div class="sec-label">// CASOS DE USO · VENTAJAS · DESVENTAJAS</div>
+      <div class="cols3">
+        <div class="blk">
+          <h4>// Casos de Uso Reales</h4>
+          <ul class="lst">
+            <li><strong>Seguridad:</strong> exponer solo columnas permitidas por rol (sin email, sin sueldo)</li>
+            <li><strong>Simplificación:</strong> encapsular JOINs de 5+ tablas en una sola consulta</li>
+            <li><strong>Compatibilidad:</strong> renombrar columnas sin romper aplicaciones existentes</li>
+            <li><strong>Reportes:</strong> vistas reutilizadas por Crystal Reports, Power BI, SSRS</li>
+            <li><strong>Filtros permanentes:</strong> vista de solo registros del año actual</li>
+            <li><strong>Abstracción:</strong> ocultar cambios de estructura de tablas base</li>
+          </ul>
+        </div>
+        <div class="blk">
+          <h4>// Ventajas</h4>
+          <ul class="lst">
+            <li>No duplican datos (salvo vistas indexadas)</li>
+            <li>Simplifican consultas complejas</li>
+            <li>Control de acceso granular a columnas</li>
+            <li>Reutilizables por múltiples aplicaciones</li>
+            <li>Transparentes para el usuario</li>
+            <li>Mantenibles centralizadamente</li>
+          </ul>
+        </div>
+        <div class="blk">
+          <h4>// Desventajas</h4>
+          <ul class="lst">
+            <li>Sin ORDER BY propio (salvo con TOP)</li>
+            <li>Vistas complejas pueden ser lentas sin índices</li>
+            <li>No pueden recibir parámetros (usar TVF para eso)</li>
+            <li>Las vistas anidadas dificultan el mantenimiento</li>
+            <li>SELECT * "congela" las columnas al momento de creación</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">CREATE VIEW</span><span class="pill">ALTER VIEW</span><span class="pill">DROP VIEW</span>
+      <span class="pill">WITH SCHEMABINDING</span><span class="pill">WITH ENCRYPTION</span><span class="pill">WITH CHECK OPTION</span>
+      <span class="pill">WITH VIEW_METADATA</span><span class="pill">Vista Indexada</span><span class="pill">sp_helptext</span><span class="pill">sp_refreshview</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════════════════════
+     CARD 2 — FUNCIONES
+══════════════════════════════════════════════════════ -->
+<div class="card c2" id="funciones">
+  <div class="stripe"></div>
+  <div class="inner">
+    <div class="ch">
+      <div class="ico">⚙</div>
+      <div class="cm2">
+        <div class="cnum">// 02 — FUNCTION · OBJETO DE BASE DE DATOS</div>
+        <div class="ctitle">Funciones de Usuario (UDF)</div>
+        <p class="cdesc">
+          Las <strong>User-Defined Functions (UDF)</strong> son rutinas T-SQL almacenadas que <strong>reciben parámetros de entrada y retornan un valor
+          o una tabla</strong>. A diferencia de los stored procedures, las funciones pueden usarse directamente dentro de instrucciones
+          SELECT, WHERE, FROM, JOIN y ON. Existen tres tipos: <em>Escalares</em> (retornan un único valor),
+          <em>Tablas en línea (iTVF)</em> (retornan una tabla con una sola sentencia) y <em>Tablas multi-sentencia (msTVF)</em>
+          (retornan una tabla con lógica compleja). Son deterministas o no deterministas según si devuelven el mismo resultado
+          para los mismos parámetros.
+        </p>
+      </div>
+    </div>
+ 
+    <!-- SINTAXIS POR TIPO -->
+    <div>
+      <div class="sec-label">// SINTAXIS COMPLETA — 3 TIPOS DE FUNCIONES</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// Tipo 1 — Función Escalar</h4>
+          <pre><span class="kw">CREATE</span> [<span class="kw">OR ALTER</span>] <span class="kw">FUNCTION</span>
+  [esquema.]<span class="fn">nombre_funcion</span>
+  (
+    <span class="op">@param1</span> tipo_dato [= default],
+    <span class="op">@param2</span> tipo_dato [= default]
+  )
+<span class="kw">RETURNS</span> tipo_retorno        <span class="cm">-- INT, VARCHAR, DATE...</span>
+[<span class="kw">WITH</span> <span class="val">SCHEMABINDING</span>]       <span class="cm">-- opcional</span>
+[<span class="kw">WITH</span> <span class="val">ENCRYPTION</span>]
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="cm">-- lógica T-SQL</span>
+  <span class="kw">DECLARE</span> <span class="op">@resultado</span> tipo
+  <span class="cm">-- cálculos, SELECT, IF, WHILE...</span>
+  <span class="kw">RETURN</span> <span class="op">@resultado</span>   <span class="cm">-- obligatorio</span>
+<span class="kw">END</span>;
+<span class="kw">GO</span>
+<span class="cm">-- Uso:</span>
+<span class="kw">SELECT</span> <span class="fn">dbo.nombre_funcion</span>(args);</pre>
+        </div>
+        <div class="blk">
+          <h4>// Tipo 2 — TVF en línea (iTVF)</h4>
+          <pre><span class="kw">CREATE</span> [<span class="kw">OR ALTER</span>] <span class="kw">FUNCTION</span>
+  [esquema.]<span class="fn">nombre_funcion</span>
+  (<span class="op">@param1</span> tipo_dato)
+<span class="kw">RETURNS</span> <span class="str">TABLE</span>
+[<span class="kw">WITH SCHEMABINDING</span>]
+<span class="kw">AS</span>
+<span class="kw">RETURN</span>
+(
+  <span class="kw">SELECT</span> col1, col2, col3
+  <span class="kw">FROM</span>   tabla
+  <span class="kw">WHERE</span>  columna <span class="op">=</span> <span class="op">@param1</span>
+  <span class="cm">-- puede tener JOINs, WHERE, etc.</span>
+  <span class="cm">-- una sola sentencia SELECT</span>
+);
+<span class="kw">GO</span>
+<span class="cm">-- Uso (como tabla en FROM):</span>
+<span class="kw">SELECT</span> <span class="op">*</span>
+<span class="kw">FROM</span> <span class="fn">dbo.nombre_funcion</span>(<num>1</num>);</pre>
+        </div>
+        <div class="blk" style="grid-column:1/-1;">
+          <h4>// Tipo 3 — TVF Multi-sentencia (msTVF)</h4>
+          <pre><span class="kw">CREATE</span> [<span class="kw">OR ALTER</span>] <span class="kw">FUNCTION</span> [esquema.]<span class="fn">nombre_funcion</span>
+  (<span class="op">@param1</span> tipo_dato)
+<span class="kw">RETURNS</span> <span class="op">@tabla_resultado</span> <span class="str">TABLE</span>   <span class="cm">-- variable de tabla con estructura definida</span>
+(
+  col1  <span class="str">INT</span>           <span class="kw">NOT NULL</span>,
+  col2  <span class="str">VARCHAR</span>(<span class="num">100</span>),
+  col3  <span class="str">DECIMAL</span>(<span class="num">10</span>,<span class="num">2</span>),
+  col4  <span class="str">DATE</span>
+)
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="cm">-- lógica compleja: variables, cursores, WHILE, IF, múltiples INSERT</span>
+  <span class="kw">INSERT INTO</span> <span class="op">@tabla_resultado</span>
+    <span class="kw">SELECT</span> col1, col2, col3, col4
+    <span class="kw">FROM</span>   tabla_origen
+    <span class="kw">WHERE</span>  condicion <span class="op">=</span> <span class="op">@param1</span>;
+ 
+  <span class="kw">IF</span> <span class="op">@param1</span> <span class="op">></span> <span class="num">100</span>
+    <span class="kw">INSERT INTO</span> <span class="op">@tabla_resultado</span>
+      <span class="kw">SELECT</span> ... <span class="kw">FROM</span> otra_tabla;
+ 
+  <span class="kw">RETURN</span>;   <span class="cm">-- sin valor, retorna @tabla_resultado</span>
+<span class="kw">END</span>;
+<span class="kw">GO</span></pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- EJEMPLOS REALES -->
+    <div>
+      <div class="sec-label">// EJEMPLOS REALES — BD InventarioTecnológico</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// Escalar — calcular antigüedad</h4>
+          <pre><span class="kw">CREATE FUNCTION</span> <span class="fn">fn_AntiguedadAnios</span>
+  (<span class="op">@fechaRegistro</span> <span class="str">DATE</span>)
+<span class="kw">RETURNS</span> <span class="str">INT</span>
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">RETURN</span>
+    <span class="fn">DATEDIFF</span>(<span class="val">YEAR</span>,
+      <span class="op">@fechaRegistro</span>,
+      <span class="fn">GETDATE</span>())
+<span class="kw">END</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Uso en SELECT:</span>
+<span class="kw">SELECT</span>
+  codigo,
+  <span class="fn">dbo.fn_AntiguedadAnios</span>
+    (fechaRegistro)
+    <span class="kw">AS</span> aniosEnServicio
+<span class="kw">FROM</span> FichaInventario;</pre>
+        </div>
+        <div class="blk">
+          <h4>// Escalar — calcular estado de equipo</h4>
+          <pre><span class="kw">CREATE FUNCTION</span> <span class="fn">fn_EstadoEquipo</span>
+  (<span class="op">@anios</span> <span class="str">INT</span>)
+<span class="kw">RETURNS</span> <span class="str">VARCHAR</span>(<span class="num">20</span>)
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">DECLARE</span> <span class="op">@estado</span> <span class="str">VARCHAR</span>(<span class="num">20</span>)
+  <span class="kw">IF</span> <span class="op">@anios</span> <span class="op"><</span> <span class="num">2</span>
+    <span class="kw">SET</span> <span class="op">@estado</span> <span class="op">=</span> <span class="str">'Nuevo'</span>
+  <span class="kw">ELSE IF</span> <span class="op">@anios</span> <span class="op"><</span> <span class="num">5</span>
+    <span class="kw">SET</span> <span class="op">@estado</span> <span class="op">=</span> <span class="str">'Operativo'</span>
+  <span class="kw">ELSE IF</span> <span class="op">@anios</span> <span class="op"><</span> <span class="num">8</span>
+    <span class="kw">SET</span> <span class="op">@estado</span> <span class="op">=</span> <span class="str">'Obsoleto'</span>
+  <span class="kw">ELSE</span>
+    <span class="kw">SET</span> <span class="op">@estado</span> <span class="op">=</span> <span class="str">'Baja'</span>
+  <span class="kw">RETURN</span> <span class="op">@estado</span>
+<span class="kw">END</span>;
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// iTVF — hardware por dependencia</h4>
+          <pre><span class="kw">CREATE FUNCTION</span>
+  <span class="fn">fn_HWPorDependencia</span>
+  (<span class="op">@idDep</span> <span class="str">INT</span>)
+<span class="kw">RETURNS</span> <span class="str">TABLE</span>
+<span class="kw">AS</span>
+<span class="kw">RETURN</span>(
+  <span class="kw">SELECT</span>
+    h.idHardware,
+    h.tipo,
+    h.marca,
+    h.modelo,
+    h.serie,
+    u.nombres <span class="kw">AS</span> responsable,
+    <span class="fn">dbo.fn_AntiguedadAnios</span>
+      (f.fechaRegistro)
+      <span class="kw">AS</span> anios,
+    <span class="fn">dbo.fn_EstadoEquipo</span>(
+      <span class="fn">dbo.fn_AntiguedadAnios</span>
+        (f.fechaRegistro))
+      <span class="kw">AS</span> estado
+  <span class="kw">FROM</span> Hardware h
+  <span class="kw">JOIN</span> FichaInventario f
+    <span class="kw">ON</span> h.idFicha<span class="op">=</span>f.idFicha
+  <span class="kw">JOIN</span> Usuario u
+    <span class="kw">ON</span> f.idUsuario<span class="op">=</span>u.idUsuario
+  <span class="kw">WHERE</span> f.idDependencia<span class="op">=</span><span class="op">@idDep</span>
+);
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// msTVF — resumen completo por ficha</h4>
+          <pre><span class="kw">CREATE FUNCTION</span> <span class="fn">fn_ResumenFicha</span>
+  (<span class="op">@idFicha</span> <span class="str">INT</span>)
+<span class="kw">RETURNS</span> <span class="op">@r</span> <span class="str">TABLE</span> (
+  categoria  <span class="str">VARCHAR</span>(<span class="num">30</span>),
+  detalle    <span class="str">VARCHAR</span>(<span class="num">200</span>),
+  cantidad   <span class="str">INT</span>
+)
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">INSERT INTO</span> <span class="op">@r</span>
+  <span class="kw">SELECT</span> <span class="str">'Hardware'</span>,
+    marca<span class="op">+</span><span class="str">' '</span><span class="op">+</span>modelo,<span class="num">1</span>
+  <span class="kw">FROM</span> Hardware
+  <span class="kw">WHERE</span> idFicha<span class="op">=</span><span class="op">@idFicha</span>;
+ 
+  <span class="kw">INSERT INTO</span> <span class="op">@r</span>
+  <span class="kw">SELECT</span> <span class="str">'Software'</span>,
+    nombre,<span class="num">1</span>
+  <span class="kw">FROM</span> Software
+  <span class="kw">WHERE</span> idFicha<span class="op">=</span><span class="op">@idFicha</span>;
+ 
+  <span class="kw">INSERT INTO</span> <span class="op">@r</span>
+  <span class="kw">SELECT</span> <span class="str">'Partes'</span>,
+    nombre,cantidad
+  <span class="kw">FROM</span> Partes
+  <span class="kw">WHERE</span> idFicha<span class="op">=</span><span class="op">@idFicha</span>;
+  <span class="kw">RETURN</span>;
+<span class="kw">END</span>; <span class="kw">GO</span></pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- COMPARATIVA TIPOS -->
+    <div>
+      <div class="sec-label">// COMPARATIVA — 3 TIPOS DE FUNCIONES UDF</div>
+      <div class="blk-light">
+        <table class="cmp">
+          <thead><tr><th style="text-align:left;">Característica</th><th style="color:#3FB950;">Escalar</th><th style="color:#3FB950;">iTVF</th><th style="color:#3FB950;">msTVF</th></tr></thead>
+          <tbody>
+            <tr><td>Retorna</td><td>Un valor (INT, VARCHAR…)</td><td>Tabla (1 SELECT)</td><td>Tabla (@variable)</td></tr>
+            <tr><td>Lógica compleja (IF, WHILE)</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td></tr>
+            <tr><td>Rendimiento</td><td class="par">Medio</td><td class="yes">Alto (inline)</td><td class="no">Bajo (bloquea)</td></tr>
+            <tr><td>Usable en SELECT (columna)</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+            <tr><td>Usable en FROM / JOIN</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><td>Puede hacer DML (INSERT/UPDATE)</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+            <tr><td>Requiere RETURN explícito</td><td class="yes">✓</td><td class="par">Solo RETURN()</td><td class="par">Solo RETURN;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- GESTIÓN Y TIPS -->
+    <div>
+      <div class="sec-label">// GESTIÓN · ERRORES COMUNES · BUENAS PRÁCTICAS</div>
+      <div class="cols3">
+        <div class="blk">
+          <h4>// Gestionar Funciones</h4>
+          <pre><span class="cm">-- Modificar</span>
+<span class="kw">ALTER FUNCTION</span>
+  <span class="fn">fn_AntiguedadAnios</span>
+  (<span class="op">@fecha</span> <span class="str">DATE</span>)
+<span class="kw">RETURNS</span> <span class="str">INT</span> <span class="kw">AS</span> <span class="kw">BEGIN</span>
+  <span class="kw">RETURN</span> <span class="fn">DATEDIFF</span>(
+    <span class="val">MONTH</span>,<span class="op">@fecha</span>,<span class="fn">GETDATE</span>())
+    <span class="op">/</span> <span class="num">12</span>
+<span class="kw">END</span>; <span class="kw">GO</span>
+ 
+<span class="cm">-- Eliminar</span>
+<span class="kw">DROP FUNCTION</span>
+  <span class="fn">dbo.fn_AntiguedadAnios</span>;
+ 
+<span class="cm">-- Listar funciones</span>
+<span class="kw">SELECT</span> name, type_desc
+<span class="kw">FROM</span> sys.objects
+<span class="kw">WHERE</span> type <span class="kw">IN</span>(
+  <span class="str">'FN'</span>,<span class="str">'IF'</span>,<span class="str">'TF'</span>);
+ 
+<span class="cm">-- Ver definición</span>
+<span class="kw">EXEC</span> <span class="fn">sp_helptext</span>
+  <span class="str">'fn_AntiguedadAnios'</span>;</pre>
+        </div>
+        <div class="blk">
+          <h4>// Funciones del Sistema Útiles</h4>
+          <ul class="lst" style="margin-bottom:10px;">
+            <li><strong>GETDATE()</strong> — fecha/hora actual del servidor</li>
+            <li><strong>ISNULL(val, default)</strong> — reemplaza NULL</li>
+            <li><strong>COALESCE(a,b,c)</strong> — primer valor no NULL</li>
+            <li><strong>CAST / CONVERT</strong> — conversión de tipos</li>
+            <li><strong>LEN / LTRIM / RTRIM</strong> — manipulación strings</li>
+            <li><strong>DATEDIFF / DATEADD</strong> — aritmética de fechas</li>
+            <li><strong>ROUND / FLOOR / CEILING</strong> — redondeo numérico</li>
+            <li><strong>FORMAT(val, formato)</strong> — formato de salida</li>
+            <li><strong>STRING_AGG</strong> — concatenar filas (2017+)</li>
+          </ul>
+        </div>
+        <div>
+          <div class="tip tip-ok" style="margin-bottom:10px;">
+            <strong>✓ Regla de oro:</strong> Para retornar una tabla con lógica simple (un JOIN), usar siempre iTVF — es 5-10x más rápida que msTVF porque SQL Server la "expande" como una vista dentro del plan de ejecución.
+          </div>
+          <div class="tip tip-err" style="margin-bottom:10px;">
+            <strong>✗ No usar GETDATE() en funciones deterministas</strong> — GETDATE() las hace no-deterministas, impidiendo indexarlas y bloqueando SCHEMABINDING.
+          </div>
+          <div class="tip tip-warn">
+            <strong>⚠ Prefijo dbo.</strong> — siempre llamar funciones escalares con prefijo dbo: <code>dbo.fn_nombre()</code>, de lo contrario SQL Server buscará una función del sistema y lanzará error.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">CREATE FUNCTION</span><span class="pill">ALTER FUNCTION</span><span class="pill">DROP FUNCTION</span>
+      <span class="pill">RETURNS scalar</span><span class="pill">RETURNS TABLE</span><span class="pill">RETURNS @tabla TABLE</span>
+      <span class="pill">Escalar (FN)</span><span class="pill">iTVF (IF)</span><span class="pill">msTVF (TF)</span><span class="pill">SCHEMABINDING</span><span class="pill">dbo.prefijo</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════════════════════
+     CARD 3 — ESQUEMAS
+══════════════════════════════════════════════════════ -->
+<div class="card c3" id="esquemas">
+  <div class="stripe"></div>
+  <div class="inner">
+    <div class="ch">
+      <div class="ico">🗂</div>
+      <div class="cm2">
+        <div class="cnum">// 03 — SCHEMA · OBJETO DE BASE DE DATOS</div>
+        <div class="ctitle">Esquemas (Schemas)</div>
+        <p class="cdesc">
+          Un <strong>Esquema</strong> es un <strong>contenedor lógico de objetos de base de datos</strong> (tablas, vistas, funciones,
+          procedimientos, sinónimos) que comparten un mismo espacio de nombres. Permite organizar los objetos de una base de datos
+          por módulo funcional, aplicación o departamento, separar responsabilidades, simplificar la gestión de permisos y
+          evitar conflictos de nombres. En SQL Server, cada base de datos tiene el esquema <code>dbo</code> por defecto.
+          Los objetos se referencian como <code>esquema.objeto</code> (ej: <code>Inventario.Hardware</code>).
+        </p>
+      </div>
+    </div>
+ 
+    <!-- SINTAXIS -->
+    <div>
+      <div class="sec-label">// SINTAXIS COMPLETA — CRUD DE ESQUEMAS</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// Crear Esquema</h4>
+          <pre><span class="cm">-- Sintaxis completa</span>
+<span class="kw">CREATE SCHEMA</span> <span class="str">nombre_esquema</span>
+  [<span class="kw">AUTHORIZATION</span> owner_name]
+  [<span class="cm">-- objetos iniciales opcionales:</span>
+   <span class="kw">CREATE TABLE</span> ...
+   <span class="kw">GRANT</span> ...
+   <span class="kw">DENY</span>  ...
+   <span class="kw">REVOKE</span> ...];
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Ejemplos para InventarioTecnológico</span>
+<span class="kw">CREATE SCHEMA</span> <span class="str">Inventario</span>
+  <span class="kw">AUTHORIZATION</span> dbo;
+<span class="kw">GO</span>
+ 
+<span class="kw">CREATE SCHEMA</span> <span class="str">RRHH</span>
+  <span class="kw">AUTHORIZATION</span> dbo;
+<span class="kw">GO</span>
+ 
+<span class="kw">CREATE SCHEMA</span> <span class="str">Reportes</span>
+  <span class="kw">AUTHORIZATION</span> dbo;
+<span class="kw">GO</span>
+ 
+<span class="kw">CREATE SCHEMA</span> <span class="str">Seguridad</span>
+  <span class="kw">AUTHORIZATION</span> dbo;
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// Transferir y Eliminar</h4>
+          <pre><span class="cm">-- Mover tabla a esquema nuevo</span>
+<span class="kw">ALTER SCHEMA</span> <span class="str">Inventario</span>
+  <span class="kw">TRANSFER</span> dbo.Hardware;
+ 
+<span class="kw">ALTER SCHEMA</span> <span class="str">Inventario</span>
+  <span class="kw">TRANSFER</span> dbo.Software;
+ 
+<span class="kw">ALTER SCHEMA</span> <span class="str">Inventario</span>
+  <span class="kw">TRANSFER</span> dbo.Partes;
+ 
+<span class="kw">ALTER SCHEMA</span> <span class="str">Inventario</span>
+  <span class="kw">TRANSFER</span> dbo.FichaInventario;
+ 
+<span class="kw">ALTER SCHEMA</span> <span class="str">RRHH</span>
+  <span class="kw">TRANSFER</span> dbo.Usuario;
+ 
+<span class="kw">ALTER SCHEMA</span> <span class="str">RRHH</span>
+  <span class="kw">TRANSFER</span> dbo.Dependencia;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Eliminar (debe estar vacío)</span>
+<span class="kw">DROP SCHEMA</span> <span class="str">Reportes</span>;
+<span class="kw">GO</span></pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- CREAR OBJETOS EN ESQUEMAS -->
+    <div>
+      <div class="sec-label">// CREAR OBJETOS DIRECTAMENTE EN UN ESQUEMA</div>
+      <div class="blk">
+        <pre><span class="cm">-- Crear tabla directamente en esquema (sin ALTER SCHEMA TRANSFER)</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">Inventario.FichaInventario</span> (
+  idFicha       <span class="str">INT</span>           <span class="kw">IDENTITY</span>(<span class="num">1</span>,<span class="num">1</span>) <span class="kw">PRIMARY KEY</span>,
+  codigo        <span class="str">VARCHAR</span>(<span class="num">20</span>)  <span class="kw">NOT NULL UNIQUE</span>,
+  idDependencia <span class="str">INT</span>           <span class="kw">NOT NULL</span>,
+  idUsuario     <span class="str">INT</span>           <span class="kw">NOT NULL</span>,
+  fechaRegistro <span class="str">DATE</span>          <span class="kw">DEFAULT GETDATE</span>(),
+  observaciones <span class="str">VARCHAR</span>(<span class="num">500</span>),
+  <span class="kw">FOREIGN KEY</span> (idDependencia) <span class="kw">REFERENCES</span> <span class="fn">RRHH.Dependencia</span>(idDependencia),
+  <span class="kw">FOREIGN KEY</span> (idUsuario)     <span class="kw">REFERENCES</span> <span class="fn">RRHH.Usuario</span>(idUsuario)
+);
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Crear vista en esquema Reportes</span>
+<span class="kw">CREATE VIEW</span> <span class="fn">Reportes.vw_InventarioTotal</span>
+<span class="kw">AS</span>
+  <span class="kw">SELECT</span> f.codigo, u.nombres, d.nombre <span class="kw">AS</span> dep, h.tipo, h.marca
+  <span class="kw">FROM</span>  Inventario.FichaInventario f
+  <span class="kw">JOIN</span>  RRHH.Usuario u       <span class="kw">ON</span> f.idUsuario<span class="op">=</span>u.idUsuario
+  <span class="kw">JOIN</span>  RRHH.Dependencia d   <span class="kw">ON</span> f.idDependencia<span class="op">=</span>d.idDependencia
+  <span class="kw">JOIN</span>  Inventario.Hardware h <span class="kw">ON</span> f.idFicha<span class="op">=</span>h.idFicha;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Consultar objetos de un esquema</span>
+<span class="kw">SELECT</span> TABLE_NAME <span class="kw">FROM</span> INFORMATION_SCHEMA.TABLES
+<span class="kw">WHERE</span> TABLE_SCHEMA <span class="op">=</span> <span class="str">'Inventario'</span>;</pre>
+      </div>
+    </div>
+ 
+    <!-- PERMISOS -->
+    <div>
+      <div class="sec-label">// GESTIÓN DE PERMISOS POR ESQUEMA</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// Permisos — GRANT · DENY · REVOKE</h4>
+          <pre><span class="cm">-- Crear usuario de BD</span>
+<span class="kw">CREATE USER</span> <span class="str">Analista</span>
+  <span class="kw">WITHOUT LOGIN</span>;
+ 
+<span class="cm">-- Dar acceso de lectura a todo el esquema</span>
+<span class="kw">GRANT SELECT ON SCHEMA</span>::<span class="str">Inventario</span>
+  <span class="kw">TO</span> <span class="str">Analista</span>;
+ 
+<span class="cm">-- Dar INSERT/UPDATE en esquema RRHH</span>
+<span class="kw">GRANT</span> <span class="val">INSERT</span>, <span class="val">UPDATE</span>
+  <span class="kw">ON SCHEMA</span>::<span class="str">RRHH</span>
+  <span class="kw">TO</span> <span class="str">Analista</span>;
+ 
+<span class="cm">-- Denegar acceso a Reportes</span>
+<span class="kw">DENY SELECT ON SCHEMA</span>::<span class="str">Seguridad</span>
+  <span class="kw">TO</span> <span class="str">Analista</span>;
+ 
+<span class="cm">-- Revocar permiso</span>
+<span class="kw">REVOKE SELECT ON SCHEMA</span>::<span class="str">Inventario</span>
+  <span class="kw">FROM</span> <span class="str">Analista</span>;</pre>
+        </div>
+        <div class="blk">
+          <h4>// Consultar Metadatos de Esquemas</h4>
+          <pre><span class="cm">-- Listar todos los esquemas de la BD</span>
+<span class="kw">SELECT</span>
+  s.name       <span class="kw">AS</span> esquema,
+  p.name       <span class="kw">AS</span> propietario,
+  s.schema_id
+<span class="kw">FROM</span> sys.schemas s
+<span class="kw">JOIN</span> sys.database_principals p
+  <span class="kw">ON</span> s.principal_id<span class="op">=</span>p.principal_id
+<span class="kw">ORDER BY</span> s.name;
+ 
+<span class="cm">-- Listar objetos por esquema</span>
+<span class="kw">SELECT</span>
+  SCHEMA_NAME(schema_id) <span class="kw">AS</span> esquema,
+  name,
+  type_desc
+<span class="kw">FROM</span> sys.objects
+<span class="kw">WHERE</span> schema_id <span class="op">!=</span>
+  <span class="fn">SCHEMA_ID</span>(<span class="str">'sys'</span>)
+<span class="kw">ORDER BY</span> esquema, name;</pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ARQUITECTURA -->
+    <div>
+      <div class="sec-label">// ARQUITECTURA — ORGANIZACIÓN SUGERIDA PARA INVENTARIOTECNOLÓGICO</div>
+      <div class="blk-light">
+        <table class="tbl">
+          <thead><tr><th>Esquema</th><th>Objetos que contiene</th><th>Propósito</th><th>Permisos típicos</th></tr></thead>
+          <tbody>
+            <tr><td>dbo</td><td>Objetos no clasificados, sp del sistema</td><td>Default — compatibilidad</td><td>DBA solo</td></tr>
+            <tr><td>Inventario</td><td>FichaInventario, Hardware, Software, Partes</td><td>Módulo principal de inventario</td><td>Técnico: INSERT/UPDATE/SELECT</td></tr>
+            <tr><td>RRHH</td><td>Usuario, Dependencia</td><td>Datos de personal y áreas</td><td>RRHH: SELECT; Admin: ALL</td></tr>
+            <tr><td>Reportes</td><td>Vistas, funciones TVF de reportes</td><td>Capa de presentación para BI</td><td>Analista: SELECT only</td></tr>
+            <tr><td>Seguridad</td><td>Logs, auditorías, tablas de acceso</td><td>Control y auditoría del sistema</td><td>DBA y Auditor only</td></tr>
+            <tr><td>Config</td><td>Parámetros, catálogos, tablas maestras</td><td>Configuración del sistema</td><td>Admin: UPDATE; App: SELECT</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- TIPS -->
+    <div class="cols3">
+      <div class="tip tip-ok">
+        <strong>✓ Ventaja clave:</strong> Con GRANT ON SCHEMA, un solo comando da permisos sobre todos los objetos actuales y futuros del esquema, sin gestionar tabla por tabla.
+      </div>
+      <div class="tip tip-warn">
+        <strong>⚠ dbo es el default:</strong> Si no especificas esquema al crear un objeto, se asigna a dbo automáticamente. Siempre especifica el esquema al crear objetos en proyectos profesionales.
+      </div>
+      <div class="tip tip-err">
+        <strong>✗ No puedes DROP SCHEMA</strong> si contiene objetos. Debes transferir o eliminar todos los objetos antes de eliminar el esquema.
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">CREATE SCHEMA</span><span class="pill">ALTER SCHEMA TRANSFER</span><span class="pill">DROP SCHEMA</span>
+      <span class="pill">GRANT ON SCHEMA</span><span class="pill">DENY ON SCHEMA</span><span class="pill">REVOKE ON SCHEMA</span>
+      <span class="pill">sys.schemas</span><span class="pill">SCHEMA_ID()</span><span class="pill">SCHEMA_NAME()</span><span class="pill">INFORMATION_SCHEMA</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════════════════════
+     CARD 4 — ÍNDICES
+══════════════════════════════════════════════════════ -->
+<div class="card c4" id="indices">
+  <div class="stripe"></div>
+  <div class="inner">
+    <div class="ch">
+      <div class="ico">⚡</div>
+      <div class="cm2">
+        <div class="cnum">// 04 — INDEX · OBJETO DE BASE DE DATOS</div>
+        <div class="ctitle">Índices (Indexes)</div>
+        <p class="cdesc">
+          Un <strong>Índice</strong> es una <strong>estructura de datos auxiliar</strong> (árbol B+ o columnstore) que SQL Server mantiene
+          automáticamente para acelerar las operaciones de búsqueda, filtrado y ordenamiento. Funciona como el índice de un libro:
+          en lugar de recorrer toda la tabla (Full Table Scan), el motor navega la estructura del índice para encontrar los datos
+          directamente (Index Seek o Index Scan). Mejoran enormemente el rendimiento de SELECT, pero agregan overhead
+          en INSERT, UPDATE y DELETE porque deben mantenerse actualizados.
+        </p>
+      </div>
+    </div>
+ 
+    <!-- SINTAXIS -->
+    <div>
+      <div class="sec-label">// SINTAXIS COMPLETA — CREATE INDEX</div>
+      <pre><span class="kw">CREATE</span> [<span class="kw">UNIQUE</span>] [<span class="kw">CLUSTERED</span> | <span class="kw">NONCLUSTERED</span>] <span class="kw">INDEX</span> <span class="fn">nombre_indice</span>
+  <span class="kw">ON</span> [esquema.]<span class="str">tabla</span> (<span class="str">col1</span> [<span class="kw">ASC</span>|<span class="kw">DESC</span>], <span class="str">col2</span> [<span class="kw">ASC</span>|<span class="kw">DESC</span>], ...)
+  [<span class="kw">INCLUDE</span> (<span class="str">col_extra1</span>, <span class="str">col_extra2</span>)]   <span class="cm">-- columnas de cobertura (solo NONCLUSTERED)</span>
+  [<span class="kw">WHERE</span> condicion_filtro]              <span class="cm">-- índice filtrado (parcial)</span>
+  [<span class="kw">WITH</span> (
+    <span class="val">FILLFACTOR</span>     <span class="op">=</span> <span class="num">80</span>,              <span class="cm">-- % de llenado de páginas (0-100)</span>
+    <span class="val">PAD_INDEX</span>      <span class="op">=</span> <span class="kw">ON</span>,
+    <span class="val">SORT_IN_TEMPDB</span> <span class="op">=</span> <span class="kw">ON</span>,
+    <span class="val">DROP_EXISTING</span>  <span class="op">=</span> <span class="kw">OFF</span>,             <span class="cm">-- recrea si ya existe</span>
+    <span class="val">ONLINE</span>         <span class="op">=</span> <span class="kw">ON</span>,              <span class="cm">-- sin bloquear la tabla (Enterprise)</span>
+    <span class="val">STATISTICS_NORECOMPUTE</span> <span class="op">=</span> <span class="kw">OFF</span>
+  )]
+  [<span class="kw">ON</span> filegroup_name];
+<span class="kw">GO</span></pre>
+    </div>
+ 
+    <!-- TIPOS Y EJEMPLOS -->
+    <div>
+      <div class="sec-label">// TIPOS DE ÍNDICES — SINTAXIS Y EJEMPLOS</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// CLUSTERED — Índice Agrupado</h4>
+          <pre><span class="cm">-- Solo 1 por tabla — ordena físicamente los datos</span>
+<span class="cm">-- La PK crea automáticamente un CLUSTERED INDEX</span>
+ 
+<span class="cm">-- Crear CLUSTERED manual</span>
+<span class="kw">CREATE CLUSTERED INDEX</span>
+  <span class="fn">IX_Ficha_Codigo</span>
+<span class="kw">ON</span> FichaInventario (codigo <span class="kw">ASC</span>);
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Verificar:</span>
+<span class="kw">SELECT</span> i.name, i.type_desc
+<span class="kw">FROM</span> sys.indexes i
+<span class="kw">WHERE</span> i.object_id <span class="op">=</span>
+  <span class="fn">OBJECT_ID</span>(<span class="str">'FichaInventario'</span>)
+  <span class="kw">AND</span> i.type_desc <span class="op">=</span> <span class="str">'CLUSTERED'</span>;</pre>
+        </div>
+        <div class="blk">
+          <h4>// NONCLUSTERED — Índice No Agrupado</h4>
+          <pre><span class="cm">-- Múltiples por tabla — puntero al CLUSTERED</span>
+ 
+<span class="kw">CREATE NONCLUSTERED INDEX</span>
+  <span class="fn">IX_Hardware_Marca</span>
+<span class="kw">ON</span> Hardware (marca <span class="kw">ASC</span>);
+ 
+<span class="cm">-- Compuesto (múltiples columnas)</span>
+<span class="kw">CREATE NONCLUSTERED INDEX</span>
+  <span class="fn">IX_HW_TipoMarca</span>
+<span class="kw">ON</span> Hardware
+  (tipo <span class="kw">ASC</span>, marca <span class="kw">ASC</span>);
+ 
+<span class="cm">-- Con INCLUDE (índice cubriente)</span>
+<span class="kw">CREATE NONCLUSTERED INDEX</span>
+  <span class="fn">IX_Usuario_Email</span>
+<span class="kw">ON</span> Usuario (email)
+<span class="kw">INCLUDE</span> (nombres, apellidos,
+         cargo);</pre>
+        </div>
+        <div class="blk">
+          <h4>// UNIQUE — Índice Único</h4>
+          <pre><span class="cm">-- Garantiza valores únicos en la(s) columna(s)</span>
+<span class="kw">CREATE UNIQUE NONCLUSTERED INDEX</span>
+  <span class="fn">UX_Usuario_DNI</span>
+<span class="kw">ON</span> Usuario (dni);
+ 
+<span class="kw">CREATE UNIQUE NONCLUSTERED INDEX</span>
+  <span class="fn">UX_Ficha_Codigo</span>
+<span class="kw">ON</span> FichaInventario (codigo);
+ 
+<span class="kw">CREATE UNIQUE NONCLUSTERED INDEX</span>
+  <span class="fn">UX_HW_Serie</span>
+<span class="kw">ON</span> Hardware (serie)
+<span class="kw">WHERE</span> serie <span class="kw">IS NOT NULL</span>;
+<span class="cm">-- índice filtrado: ignora los NULL</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// FILTERED — Índice Filtrado (Parcial)</h4>
+          <pre><span class="cm">-- Solo indexa un subconjunto de filas</span>
+<span class="cm">-- Más pequeño y rápido que índice completo</span>
+ 
+<span class="kw">CREATE NONCLUSTERED INDEX</span>
+  <span class="fn">IX_HW_LaptopsActivos</span>
+<span class="kw">ON</span> Hardware (marca, modelo)
+<span class="kw">WHERE</span> tipo <span class="op">=</span> <span class="str">'Laptop'</span>
+  <span class="kw">AND</span> estado <span class="op">=</span> <span class="str">'Activo'</span>;
+ 
+<span class="cm">-- Solo usuarios de Lima:</span>
+<span class="kw">CREATE NONCLUSTERED INDEX</span>
+  <span class="fn">IX_Dep_Lima</span>
+<span class="kw">ON</span> Dependencia (nombre)
+<span class="kw">WHERE</span> sede <span class="op">=</span> <span class="str">'Lima'</span>;
+<span class="kw">GO</span></pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- MANTENIMIENTO -->
+    <div>
+      <div class="sec-label">// MANTENIMIENTO DE ÍNDICES — FRAGMENTACIÓN</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// Diagnosticar fragmentación</h4>
+          <pre><span class="cm">-- Ver fragmentación de índices</span>
+<span class="kw">SELECT</span>
+  i.name <span class="kw">AS</span> indice,
+  <span class="fn">ROUND</span>(ips.avg_fragmentation_in_percent,<span class="num">2</span>)
+    <span class="kw">AS</span> fragmentacion_pct,
+  ips.page_count <span class="kw">AS</span> paginas
+<span class="kw">FROM</span> sys.dm_db_index_physical_stats
+  (<span class="fn">DB_ID</span>(), <span class="kw">NULL</span>, <span class="kw">NULL</span>, <span class="kw">NULL</span>, <span class="str">'LIMITED'</span>) ips
+<span class="kw">JOIN</span> sys.indexes i
+  <span class="kw">ON</span> ips.object_id<span class="op">=</span>i.object_id
+  <span class="kw">AND</span> ips.index_id<span class="op">=</span>i.index_id
+<span class="kw">WHERE</span> ips.avg_fragmentation_in_percent
+  <span class="op">></span> <span class="num">5</span>
+<span class="kw">ORDER BY</span> fragmentacion_pct <span class="kw">DESC</span>;</pre>
+        </div>
+        <div class="blk">
+          <h4>// Reorganizar y Reconstruir</h4>
+          <pre><span class="cm">-- REORGANIZE: < 30% fragmentación</span>
+<span class="cm">-- (en línea, no bloquea)</span>
+<span class="kw">ALTER INDEX</span> <span class="fn">IX_Hardware_Marca</span>
+  <span class="kw">ON</span> Hardware
+  <span class="kw">REORGANIZE</span>;
+ 
+<span class="cm">-- REBUILD: > 30% fragmentación</span>
+<span class="cm">-- (más agresivo, actualiza stats)</span>
+<span class="kw">ALTER INDEX</span> <span class="fn">IX_Hardware_Marca</span>
+  <span class="kw">ON</span> Hardware
+  <span class="kw">REBUILD</span>;
+ 
+<span class="cm">-- Reconstruir TODOS los índices:</span>
+<span class="kw">ALTER INDEX ALL ON</span> Hardware
+  <span class="kw">REBUILD</span>;
+ 
+<span class="cm">-- Deshabilitar / Habilitar:</span>
+<span class="kw">ALTER INDEX</span> <span class="fn">IX_HW_Marca</span>
+  <span class="kw">ON</span> Hardware <span class="kw">DISABLE</span>;
+<span class="kw">ALTER INDEX</span> <span class="fn">IX_HW_Marca</span>
+  <span class="kw">ON</span> Hardware <span class="kw">REBUILD</span>;</pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- GESTIÓN -->
+    <div>
+      <div class="sec-label">// GESTIÓN — DROP · CONSULTAR · ESTADÍSTICAS</div>
+      <div class="cols3">
+        <div class="blk">
+          <h4>// Eliminar Índice</h4>
+          <pre><span class="cm">-- Eliminar un índice</span>
+<span class="kw">DROP INDEX</span>
+  <span class="fn">IX_Hardware_Marca</span>
+  <span class="kw">ON</span> Hardware;
+ 
+<span class="cm">-- Con IF EXISTS (2016+)</span>
+<span class="kw">DROP INDEX IF EXISTS</span>
+  <span class="fn">IX_HW_TipoMarca</span>
+  <span class="kw">ON</span> Hardware;
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// Ver Índices de una Tabla</h4>
+          <pre><span class="cm">-- Método 1: sp_helpindex</span>
+<span class="kw">EXEC</span> <span class="fn">sp_helpindex</span>
+  <span class="str">'Hardware'</span>;
+ 
+<span class="cm">-- Método 2: sys.indexes</span>
+<span class="kw">SELECT</span>
+  name, type_desc,
+  is_unique, is_primary_key
+<span class="kw">FROM</span> sys.indexes
+<span class="kw">WHERE</span> object_id <span class="op">=</span>
+  <span class="fn">OBJECT_ID</span>(<span class="str">'Hardware'</span>);</pre>
+        </div>
+        <div class="blk">
+          <h4>// Estadísticas</h4>
+          <pre><span class="cm">-- Actualizar estadísticas</span>
+<span class="kw">UPDATE STATISTICS</span> Hardware;
+ 
+<span class="cm">-- Ver uso de índices</span>
+<span class="kw">SELECT</span>
+  i.name,
+  u.user_seeks,
+  u.user_scans,
+  u.user_lookups,
+  u.user_updates
+<span class="kw">FROM</span>
+  sys.dm_db_index_usage_stats u
+  <span class="kw">JOIN</span> sys.indexes i
+    <span class="kw">ON</span> u.index_id<span class="op">=</span>i.index_id
+    <span class="kw">AND</span> u.object_id<span class="op">=</span>i.object_id
+<span class="kw">WHERE</span> u.database_id<span class="op">=</span><span class="fn">DB_ID</span>();</pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- TABLA COMPARATIVA -->
+    <div>
+      <div class="sec-label">// COMPARATIVA CLUSTERED vs NONCLUSTERED</div>
+      <div class="blk-light">
+        <table class="cmp">
+          <thead><tr><th style="text-align:left;">Característica</th><th style="color:#D2A8FF;">CLUSTERED</th><th style="color:#D2A8FF;">NONCLUSTERED</th></tr></thead>
+          <tbody>
+            <tr><td>Cantidad por tabla</td><td>Solo 1</td><td>Hasta 999</td></tr>
+            <tr><td>Almacena filas de datos</td><td class="yes">✓ Directamente</td><td class="no">✗ Solo punteros</td></tr>
+            <tr><td>Orden físico de datos</td><td class="yes">✓ Los ordena</td><td class="no">✗ No afecta</td></tr>
+            <tr><td>Velocidad en rangos (BETWEEN)</td><td class="yes">⚡ Muy alta</td><td class="par">Media</td></tr>
+            <tr><td>Índice cubriente (INCLUDE)</td><td class="no">✗ No aplica</td><td class="yes">✓ Sí</td></tr>
+            <tr><td>Índice filtrado (WHERE)</td><td class="no">✗ No</td><td class="yes">✓ Sí</td></tr>
+            <tr><td>Se crea automáticamente con PK</td><td class="yes">✓ Sí</td><td class="no">✗ No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <div class="cols3">
+      <div class="tip tip-ok">
+        <strong>✓ Regla del 80%:</strong> Columnas en WHERE, JOIN, ORDER BY son candidatas a índice. Empieza por las columnas de FK y las de filtros frecuentes.
+      </div>
+      <div class="tip tip-warn">
+        <strong>⚠ Fragmentación:</strong> 5–30% → REORGANIZE. Más de 30% → REBUILD. Los índices se fragmentan con INSERT/DELETE intensivos.
+      </div>
+      <div class="tip tip-err">
+        <strong>✗ Over-indexing:</strong> Tener demasiados índices ralentiza INSERT/UPDATE/DELETE porque cada operación debe actualizar todos los índices de la tabla.
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">CLUSTERED</span><span class="pill">NONCLUSTERED</span><span class="pill">UNIQUE INDEX</span><span class="pill">FILTERED INDEX</span>
+      <span class="pill">INCLUDE</span><span class="pill">FILLFACTOR</span><span class="pill">REORGANIZE</span><span class="pill">REBUILD</span>
+      <span class="pill">sys.indexes</span><span class="pill">sp_helpindex</span><span class="pill">Index Seek</span><span class="pill">Index Scan</span>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════════════════════
+     CARD 5 — STORED PROCEDURES
+══════════════════════════════════════════════════════ -->
+<div class="card c5" id="sp">
+  <div class="stripe"></div>
+  <div class="inner">
+    <div class="ch">
+      <div class="ico">📦</div>
+      <div class="cm2">
+        <div class="cnum">// 05 — STORED PROCEDURE · OBJETO DE BASE DE DATOS</div>
+        <div class="ctitle">Stored Procedures (Procedimientos Almacenados)</div>
+        <p class="cdesc">
+          Un <strong>Stored Procedure</strong> es un <strong>bloque de código T-SQL compilado, nombrado y almacenado</strong> en la base de datos,
+          que puede recibir parámetros de entrada y salida, ejecutar lógica compleja (DML, DDL, control de flujo, manejo de errores,
+          transacciones) y retornar múltiples conjuntos de resultados. Se ejecutan con EXEC. A diferencia de las funciones,
+          pueden modificar datos (INSERT/UPDATE/DELETE), manejar transacciones (BEGIN TRAN/COMMIT/ROLLBACK) y usar TRY...CATCH.
+          Son la unidad principal de lógica de negocio en la base de datos.
+        </p>
+      </div>
+    </div>
+ 
+    <!-- SINTAXIS COMPLETA -->
+    <div>
+      <div class="sec-label">// SINTAXIS COMPLETA — CREATE PROCEDURE</div>
+      <pre><span class="kw">CREATE</span> [<span class="kw">OR ALTER</span>] <span class="kw">PROCEDURE</span> [esquema.]<span class="fn">nombre_sp</span>
+  <span class="op">@param1</span>   tipo_dato  [= valor_default],   <span class="cm">-- parámetro de entrada</span>
+  <span class="op">@param2</span>   tipo_dato  [<span class="kw">OUTPUT</span>],            <span class="cm">-- parámetro de salida</span>
+  <span class="op">@param3</span>   tipo_dato  [<span class="kw">READONLY</span>]           <span class="cm">-- parámetro tabla (Table-Valued)</span>
+  [<span class="kw">WITH</span>
+    <span class="val">ENCRYPTION</span>,        <span class="cm">-- oculta el código fuente</span>
+    <span class="val">RECOMPILE</span>,          <span class="cm">-- recompila el plan en cada ejecución</span>
+    <span class="val">EXECUTE AS</span> <span class="str">'usuario'</span>  <span class="cm">-- contexto de ejecución</span>
+  ]
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">SET NOCOUNT ON</span>;          <span class="cm">-- suprime mensajes "N rows affected" — buena práctica</span>
+  <span class="cm">-- ... lógica T-SQL ...</span>
+<span class="kw">END</span>;
+<span class="kw">GO</span></pre>
+    </div>
+ 
+    <!-- EJEMPLOS REALES -->
+    <div>
+      <div class="sec-label">// EJEMPLOS REALES — BD InventarioTecnológico</div>
+      <div class="cols2">
+        <div class="blk">
+          <h4>// SP Simple — SELECT con parámetro</h4>
+          <pre><span class="kw">CREATE PROCEDURE</span>
+  <span class="fn">sp_BuscarHardware</span>
+  <span class="op">@tipo</span>  <span class="str">VARCHAR</span>(<span class="num">50</span>) <span class="op">=</span> <span class="kw">NULL</span>,
+  <span class="op">@marca</span> <span class="str">VARCHAR</span>(<span class="num">50</span>) <span class="op">=</span> <span class="kw">NULL</span>
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">SET NOCOUNT ON</span>;
+  <span class="kw">SELECT</span>
+    h.idHardware,
+    h.tipo, h.marca, h.modelo,
+    h.serie,
+    f.codigo <span class="kw">AS</span> ficha,
+    u.nombres <span class="kw">AS</span> usuario
+  <span class="kw">FROM</span> Hardware h
+  <span class="kw">JOIN</span> FichaInventario f
+    <span class="kw">ON</span> h.idFicha<span class="op">=</span>f.idFicha
+  <span class="kw">JOIN</span> Usuario u
+    <span class="kw">ON</span> f.idUsuario<span class="op">=</span>u.idUsuario
+  <span class="kw">WHERE</span>
+    (<span class="op">@tipo</span>  <span class="kw">IS NULL OR</span> h.tipo <span class="op">=</span> <span class="op">@tipo</span>)
+    <span class="kw">AND</span>
+    (<span class="op">@marca</span> <span class="kw">IS NULL OR</span> h.marca<span class="op">=</span><span class="op">@marca</span>);
+<span class="kw">END</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Llamadas:</span>
+<span class="kw">EXEC</span> <span class="fn">sp_BuscarHardware</span>;
+<span class="kw">EXEC</span> <span class="fn">sp_BuscarHardware</span>
+  <span class="op">@tipo</span><span class="op">=</span><span class="str">'Laptop'</span>;
+<span class="kw">EXEC</span> <span class="fn">sp_BuscarHardware</span>
+  <span class="op">@tipo</span><span class="op">=</span><span class="str">'Laptop'</span>,<span class="op">@marca</span><span class="op">=</span><span class="str">'Dell'</span>;</pre>
+        </div>
+        <div class="blk">
+          <h4>// SP con INSERT + OUTPUT</h4>
+          <pre><span class="kw">CREATE PROCEDURE</span>
+  <span class="fn">sp_RegistrarFicha</span>
+  <span class="op">@idDependencia</span> <span class="str">INT</span>,
+  <span class="op">@idUsuario</span>     <span class="str">INT</span>,
+  <span class="op">@codigo</span>        <span class="str">VARCHAR</span>(<span class="num">20</span>),
+  <span class="op">@observaciones</span> <span class="str">VARCHAR</span>(<span class="num">500</span>)<span class="op">=</span><span class="kw">NULL</span>,
+  <span class="op">@nuevoId</span>       <span class="str">INT</span> <span class="kw">OUTPUT</span>
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">SET NOCOUNT ON</span>;
+  <span class="kw">INSERT INTO</span> FichaInventario
+    (idDependencia, idUsuario,
+     codigo, observaciones,
+     fechaRegistro)
+  <span class="kw">VALUES</span>(
+    <span class="op">@idDependencia</span>, <span class="op">@idUsuario</span>,
+    <span class="op">@codigo</span>, <span class="op">@observaciones</span>,
+    <span class="fn">GETDATE</span>());
+  <span class="kw">SET</span> <span class="op">@nuevoId</span> <span class="op">=</span>
+    <span class="fn">SCOPE_IDENTITY</span>();
+<span class="kw">END</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- Uso con OUTPUT:</span>
+<span class="kw">DECLARE</span> <span class="op">@id</span> <span class="str">INT</span>;
+<span class="kw">EXEC</span> <span class="fn">sp_RegistrarFicha</span>
+  <span class="op">@idDependencia</span><span class="op">=</span><span class="num">1</span>,
+  <span class="op">@idUsuario</span><span class="op">=</span><span class="num">2</span>,
+  <span class="op">@codigo</span><span class="op">=</span><span class="str">'INV-2026-001'</span>,
+  <span class="op">@nuevoId</span><span class="op">=</span><span class="op">@id</span> <span class="kw">OUTPUT</span>;
+<span class="kw">SELECT</span> <span class="op">@id</span> <span class="kw">AS</span> IdGenerado;</pre>
+        </div>
+        <div class="blk">
+          <h4>// SP con TRY·CATCH + TRANSACCIÓN</h4>
+          <pre><span class="kw">CREATE PROCEDURE</span>
+  <span class="fn">sp_TransferirEquipo</span>
+  <span class="op">@idFicha</span>       <span class="str">INT</span>,
+  <span class="op">@nuevaDep</span>      <span class="str">INT</span>,
+  <span class="op">@nuevoUsuario</span>  <span class="str">INT</span>
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">SET NOCOUNT ON</span>;
+  <span class="kw">BEGIN TRY</span>
+    <span class="kw">BEGIN TRANSACTION</span>;
+ 
+    <span class="kw">UPDATE</span> FichaInventario
+    <span class="kw">SET</span>
+      idDependencia <span class="op">=</span> <span class="op">@nuevaDep</span>,
+      idUsuario     <span class="op">=</span> <span class="op">@nuevoUsuario</span>,
+      fechaRegistro <span class="op">=</span> <span class="fn">GETDATE</span>()
+    <span class="kw">WHERE</span> idFicha <span class="op">=</span> <span class="op">@idFicha</span>;
+ 
+    <span class="kw">IF</span> <span class="fn">@@ROWCOUNT</span> <span class="op">=</span> <span class="num">0</span>
+      <span class="kw">THROW</span> <span class="num">50001</span>,
+        <span class="str">'Ficha no encontrada'</span>, <span class="num">1</span>;
+ 
+    <span class="kw">COMMIT TRANSACTION</span>;
+    <span class="kw">SELECT</span> <span class="str">'Transferencia OK'</span>
+      <span class="kw">AS</span> resultado;
+ 
+  <span class="kw">END TRY</span>
+  <span class="kw">BEGIN CATCH</span>
+    <span class="kw">ROLLBACK TRANSACTION</span>;
+    <span class="kw">SELECT</span>
+      <span class="fn">ERROR_NUMBER</span>()  <span class="kw">AS</span> num,
+      <span class="fn">ERROR_MESSAGE</span>() <span class="kw">AS</span> msg,
+      <span class="fn">ERROR_LINE</span>()    <span class="kw">AS</span> linea;
+  <span class="kw">END CATCH</span>;
+<span class="kw">END</span>;
+<span class="kw">GO</span></pre>
+        </div>
+        <div class="blk">
+          <h4>// SP con validaciones y UPDATE</h4>
+          <pre><span class="kw">CREATE PROCEDURE</span>
+  <span class="fn">sp_ActualizarHardware</span>
+  <span class="op">@idHardware</span> <span class="str">INT</span>,
+  <span class="op">@tipo</span>       <span class="str">VARCHAR</span>(<span class="num">50</span>),
+  <span class="op">@marca</span>      <span class="str">VARCHAR</span>(<span class="num">50</span>),
+  <span class="op">@modelo</span>     <span class="str">VARCHAR</span>(<span class="num">50</span>),
+  <span class="op">@serie</span>      <span class="str">VARCHAR</span>(<span class="num">50</span>)
+<span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">SET NOCOUNT ON</span>;
+ 
+  <span class="cm">-- Validar existencia</span>
+  <span class="kw">IF NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> Hardware
+    <span class="kw">WHERE</span> idHardware<span class="op">=</span><span class="op">@idHardware</span>)
+  <span class="kw">BEGIN</span>
+    <span class="kw">RAISERROR</span>(<span class="str">'HW no encontrado'</span>,
+      <span class="num">16</span>, <span class="num">1</span>);
+    <span class="kw">RETURN</span>;
+  <span class="kw">END</span>;
+ 
+  <span class="cm">-- Validar serie única</span>
+  <span class="kw">IF EXISTS</span>(
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> Hardware
+    <span class="kw">WHERE</span> serie<span class="op">=</span><span class="op">@serie</span>
+    <span class="kw">AND</span> idHardware<span class="op">!=</span><span class="op">@idHardware</span>)
+  <span class="kw">BEGIN</span>
+    <span class="kw">RAISERROR</span>(<span class="str">'Serie duplicada'</span>,
+      <span class="num">16</span>, <span class="num">1</span>);
+    <span class="kw">RETURN</span>;
+  <span class="kw">END</span>;
+ 
+  <span class="kw">UPDATE</span> Hardware
+  <span class="kw">SET</span> tipo<span class="op">=</span><span class="op">@tipo</span>, marca<span class="op">=</span><span class="op">@marca</span>,
+    modelo<span class="op">=</span><span class="op">@modelo</span>,serie<span class="op">=</span><span class="op">@serie</span>
+  <span class="kw">WHERE</span> idHardware<span class="op">=</span><span class="op">@idHardware</span>;
+ 
+  <span class="kw">SELECT</span> <span class="fn">@@ROWCOUNT</span> <span class="kw">AS</span> filasAf;
+<span class="kw">END</span>; <span class="kw">GO</span></pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- GESTIÓN -->
+    <div>
+      <div class="sec-label">// GESTIÓN — ALTER · DROP · EXEC · METADATOS</div>
+      <div class="cols3">
+        <div class="blk">
+          <h4>// Modificar y Eliminar</h4>
+          <pre><span class="cm">-- Modificar SP</span>
+<span class="kw">ALTER PROCEDURE</span>
+  <span class="fn">sp_BuscarHardware</span>
+  <span class="op">@tipo</span> <span class="str">VARCHAR</span>(<span class="num">50</span>)
+<span class="kw">AS</span> <span class="kw">BEGIN</span>
+  <span class="cm">-- nueva versión</span>
+<span class="kw">END</span>; <span class="kw">GO</span>
+ 
+<span class="cm">-- Eliminar</span>
+<span class="kw">DROP PROCEDURE</span>
+  <span class="fn">sp_BuscarHardware</span>;
+ 
+<span class="cm">-- Drop if exists</span>
+<span class="kw">DROP PROCEDURE IF EXISTS</span>
+  <span class="fn">sp_BuscarHardware</span>;
+<span class="kw">GO</span>
+ 
+<span class="cm">-- CREATE OR ALTER (2016+)</span>
+<span class="kw">CREATE OR ALTER PROCEDURE</span>
+  <span class="fn">sp_BuscarHardware</span>
+<span class="kw">AS</span> <span class="kw">BEGIN</span> ... <span class="kw">END</span>;</pre>
+        </div>
+        <div class="blk">
+          <h4>// Ejecutar — Variantes</h4>
+          <pre><span class="cm">-- Por nombre</span>
+<span class="kw">EXEC</span> <span class="fn">sp_BuscarHardware</span>;
+ 
+<span class="cm">-- Parámetros posicionales</span>
+<span class="kw">EXEC</span> <span class="fn">sp_BuscarHardware</span>
+  <span class="str">'Laptop'</span>, <span class="str">'Dell'</span>;
+ 
+<span class="cm">-- Parámetros con nombre (recomendado)</span>
+<span class="kw">EXEC</span> <span class="fn">sp_BuscarHardware</span>
+  <span class="op">@tipo</span>  <span class="op">=</span> <span class="str">'Laptop'</span>,
+  <span class="op">@marca</span> <span class="op">=</span> <span class="str">'Dell'</span>;
+ 
+<span class="cm">-- Capturar OUTPUT</span>
+<span class="kw">DECLARE</span> <span class="op">@id</span> <span class="str">INT</span>;
+<span class="kw">EXEC</span> <span class="fn">sp_RegistrarFicha</span>
+  <span class="op">@idDependencia</span><span class="op">=</span><span class="num">1</span>,
+  <span class="op">@idUsuario</span><span class="op">=</span><span class="num">1</span>,
+  <span class="op">@codigo</span><span class="op">=</span><span class="str">'F001'</span>,
+  <span class="op">@nuevoId</span><span class="op">=</span><span class="op">@id</span> <span class="kw">OUTPUT</span>;
+<span class="kw">PRINT</span> <span class="str">'ID: '</span><span class="op">+</span><span class="fn">CAST</span>(<span class="op">@id</span> <span class="kw">AS</span> <span class="str">VARCHAR</span>);</pre>
+        </div>
+        <div class="blk">
+          <h4>// Consultar Metadatos</h4>
+          <pre><span class="cm">-- Listar todos los SPs</span>
+<span class="kw">SELECT</span>
+  name,
+  create_date,
+  modify_date
+<span class="kw">FROM</span> sys.procedures
+<span class="kw">ORDER BY</span> name;
+ 
+<span class="cm">-- Ver código fuente</span>
+<span class="kw">EXEC</span> <span class="fn">sp_helptext</span>
+  <span class="str">'sp_BuscarHardware'</span>;
+ 
+<span class="cm">-- Ver parámetros</span>
+<span class="kw">EXEC</span> <span class="fn">sp_help</span>
+  <span class="str">'sp_BuscarHardware'</span>;
+ 
+<span class="cm">-- Dependencias</span>
+<span class="kw">EXEC</span> <span class="fn">sp_depends</span>
+  <span class="str">'sp_BuscarHardware'</span>;</pre>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- MANEJO DE ERRORES -->
+    <div>
+      <div class="sec-label">// MANEJO DE ERRORES — TRY·CATCH + FUNCIONES DE ERROR</div>
+      <div class="blk">
+        <pre><span class="kw">BEGIN TRY</span>
+  <span class="kw">BEGIN TRANSACTION</span>;
+  <span class="cm">-- ... operaciones DML ...</span>
+  <span class="kw">COMMIT TRANSACTION</span>;
+ 
+<span class="kw">END TRY</span>
+<span class="kw">BEGIN CATCH</span>
+  <span class="kw">IF</span> <span class="fn">@@TRANCOUNT</span> <span class="op">></span> <span class="num">0</span>
+    <span class="kw">ROLLBACK TRANSACTION</span>;   <span class="cm">-- revertir si hay transacción activa</span>
+ 
+  <span class="cm">-- Funciones de error disponibles en CATCH:</span>
+  <span class="kw">SELECT</span>
+    <span class="fn">ERROR_NUMBER</span>()    <span class="kw">AS</span> numero,     <span class="cm">-- número de error SQL Server</span>
+    <span class="fn">ERROR_SEVERITY</span>()  <span class="kw">AS</span> severidad,  <span class="cm">-- nivel de gravedad (1-25)</span>
+    <span class="fn">ERROR_STATE</span>()     <span class="kw">AS</span> estado,     <span class="cm">-- estado del error</span>
+    <span class="fn">ERROR_PROCEDURE</span>() <span class="kw">AS</span> procedimiento, <span class="cm">-- SP donde ocurrió</span>
+    <span class="fn">ERROR_LINE</span>()      <span class="kw">AS</span> linea,      <span class="cm">-- línea de código</span>
+    <span class="fn">ERROR_MESSAGE</span>()   <span class="kw">AS</span> mensaje;    <span class="cm">-- texto descriptivo del error</span>
+ 
+  <span class="cm">-- Relanzar el error al cliente:</span>
+  <span class="kw">THROW</span>;   <span class="cm">-- re-lanza el error original (SQL 2012+)</span>
+  <span class="cm">-- O crear error personalizado:</span>
+  <span class="kw">THROW</span> <span class="num">50001</span>, <span class="str">'Error de negocio: descripción'</span>, <span class="num">1</span>;
+<span class="kw">END CATCH</span>;</pre>
+      </div>
+    </div>
+ 
+    <!-- COMPARATIVA SP vs FUNCIÓN -->
+    <div>
+      <div class="sec-label">// COMPARATIVA — STORED PROCEDURE vs FUNCIÓN vs VISTA</div>
+      <div class="blk-light">
+        <table class="cmp">
+          <thead><tr><th style="text-align:left;">Característica</th><th style="color:#FFA657;">Stored Proc</th><th style="color:#3FB950;">Función UDF</th><th style="color:#58A6FF;">Vista</th></tr></thead>
+          <tbody>
+            <tr><td>Retorna valor/tabla</td><td class="par">⚠ Resultsets</td><td class="yes">✓ Directo</td><td class="yes">✓ Tabla virtual</td></tr>
+            <tr><td>Usable en SELECT / FROM</td><td class="no">✗ No</td><td class="yes">✓ Sí</td><td class="yes">✓ Sí</td></tr>
+            <tr><td>Puede hacer INSERT/UPDATE/DELETE</td><td class="yes">✓ Sí</td><td class="no">✗ No</td><td class="par">⚠ Limitado</td></tr>
+            <tr><td>Manejo de transacciones</td><td class="yes">✓ Completo</td><td class="no">✗ No</td><td class="no">✗ No</td></tr>
+            <tr><td>TRY·CATCH</td><td class="yes">✓ Sí</td><td class="no">✗ No</td><td class="no">✗ No</td></tr>
+            <tr><td>Parámetros OUTPUT</td><td class="yes">✓ Sí</td><td class="no">✗ No</td><td class="no">✗ No</td></tr>
+            <tr><td>Puede llamar a SPs</td><td class="yes">✓ Sí</td><td class="no">✗ No</td><td class="no">✗ No</td></tr>
+            <tr><td>Acepta parámetros de entrada</td><td class="yes">✓ Sí</td><td class="yes">✓ Sí</td><td class="no">✗ No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <div class="cols3">
+      <div class="tip tip-ok">
+        <strong>✓ SET NOCOUNT ON:</strong> Siempre al inicio de cada SP. Suprime los mensajes "1 row(s) affected" mejorando el rendimiento en llamadas desde aplicaciones.
+      </div>
+      <div class="tip tip-warn">
+        <strong>⚠ SCOPE_IDENTITY() vs @@IDENTITY:</strong> Siempre usar SCOPE_IDENTITY() para obtener el último ID insertado. @@IDENTITY puede devolver el ID de un trigger, no del INSERT del SP.
+      </div>
+      <div class="tip tip-err">
+        <strong>✗ No usar sp_ como prefijo:</strong> Los SPs con prefijo sp_ son buscados primero en master, causando overhead. Usar prefijos descriptivos: usp_, proc_, o el nombre directo.
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">CREATE PROCEDURE</span><span class="pill">ALTER PROCEDURE</span><span class="pill">DROP PROCEDURE</span>
+      <span class="pill">EXEC / EXECUTE</span><span class="pill">OUTPUT param</span><span class="pill">SET NOCOUNT ON</span>
+      <span class="pill">BEGIN TRY...CATCH</span><span class="pill">BEGIN TRANSACTION</span><span class="pill">COMMIT / ROLLBACK</span>
+      <span class="pill">RAISERROR</span><span class="pill">THROW</span><span class="pill">SCOPE_IDENTITY()</span><span class="pill">@@ROWCOUNT</span>
+    </div>
+  </div>
+</div>
+ 
+</div><!-- end grid -->
+ 
+<footer>
+  <p><strong>Base de Datos II</strong> &nbsp;·&nbsp; Semana 09 — Infografía N° 5 &nbsp;·&nbsp; Universidad Peruana Los Andes</p>
+  <p style="margin-top:6px;">Mg. Ing. Raúl Fernández Bejarano &nbsp;·&nbsp; SQL Server T-SQL &nbsp;·&nbsp; 2026</p>
+</footer>
+ 
+</body>
+</html>
+ 
